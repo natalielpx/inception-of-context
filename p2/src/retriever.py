@@ -7,7 +7,7 @@ router = APIRouter()
 def retrieve_context(query: str, k: int = 5) -> dict:
     hits = qdrant_client.query_points(
         collection_name=COLLECTION,
-        query=embedder.encode(query).tolist(),
+        query=embedder.embed_query(query),
         limit=k,
         with_payload=True
     )

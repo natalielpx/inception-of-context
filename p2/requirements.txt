@@ -1,4 +1,4 @@
 fastapi[standard]==0.162.0
 qdrant-client==1.12.1
-sentence-transformers==3.3.1
+fastembed==0.9.1
 ollama==0.6.3
