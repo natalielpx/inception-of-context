@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 import httpx
-from config import qdrant_client, COLLECTION
+from p2.src.config import qdrant_client, COLLECTION
 
 
 router = APIRouter()

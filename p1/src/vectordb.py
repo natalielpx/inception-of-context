@@ -1,7 +1,7 @@
 import os
 from qdrant_client import QdrantClient, models
 
-import embedder
+import p1.src.embedder as embedder
 
 
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")

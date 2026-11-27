@@ -19,7 +19,7 @@ class PatchLoopPanel:
 			return None
 		self.form.set_busy(True)
 		try:
-			return await data.patch(q, self.form.k, self.form.max_attempts)
+			return await data.patch(q, self.form.k)
 		except httpx.HTTPError as e:
 			ui.notify(f"API error: {e}", type="negative")
 			return None
@@ -27,6 +27,5 @@ class PatchLoopPanel:
 			self.form.set_busy(False)
 
 	async def on_patch(self) -> None:
-		result = await self._call()
-		if result:
+		if result := await self._call():
 			self.answer.show(result)

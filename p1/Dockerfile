@@ -5,6 +5,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY . p1/
 
-CMD ["python", "src/main.py"]
+CMD ["python", "-m", "p1.src.main"]

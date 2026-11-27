@@ -4,9 +4,9 @@ from pathlib import Path
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers.polling import PollingObserver
 
-from files import is_included_dir, is_included_file
-from indexer import Indexer, SyncError
-from logger import log_event
+from p1.src.files import is_included_dir, is_included_file
+from p1.src.indexer import Indexer, SyncError
+from p1.src.logger import log_event
 
 EVENTS_IGNORED = ["opened", "closed_no_write"]
 

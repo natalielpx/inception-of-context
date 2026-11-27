@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from config import qdrant_client, COLLECTION, embedder
+from p2.src.config import qdrant_client, COLLECTION, embedder
 from fastapi.concurrency import run_in_threadpool
 
 router = APIRouter()

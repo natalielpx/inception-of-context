@@ -1,9 +1,10 @@
 import logging, os, signal, sys, threading
 from pathlib import Path
 
-import embedder, vectordb
-from indexer import Indexer
-from watcher import Watcher
+import p1.src.embedder as embedder
+import p1.src.vectordb as vectordb
+from p1.src.indexer import Indexer
+from p1.src.watcher import Watcher
 
 
 TARGET_PATH = os.environ.get("TARGET_PATH", "/workspace")

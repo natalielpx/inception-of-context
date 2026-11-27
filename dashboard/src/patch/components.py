@@ -1,4 +1,3 @@
-import json
 from nicegui import ui
 
 
@@ -9,7 +8,6 @@ class QueryForm:
 		self._question.on("keydown.ctrl.enter", on_patch)
 		with ui.row().classes("items-center"):
 			self._k = ui.number("k", value=5, precision=0).classes("w-20")
-			self._max_attempts = ui.number("max attempts", value=3, precision=0).classes("w-20")
 			ui.space()
 			self._button = ui.button("Patch", on_click=on_patch)
 
@@ -20,10 +18,6 @@ class QueryForm:
 	@property
 	def k(self) -> int:
 		return int(self._k.value or 5)
-
-	@property
-	def max_attempts(self) -> int:
-		return int(self._max_attempts.value or 3)
 
 	def reset(self) -> None:
 		self._question.value = ""
@@ -47,13 +41,13 @@ class PatchView:
     def show(self, res: dict) -> None:
         self.clear()
         with self._box:
-            ok = res["status"] == "success"
-            ui.badge(f"{res['status'].upper()} in {len(res['attempts'])} attempt(s)",
-                     color="green" if ok else "red")
-            if res.get("final_patch"):
-                with ui.expansion("Final patch", value=True).classes("w-full"):
-                    ui.code(json.dumps(res["final_patch"], indent=2), language="json").classes("w-full")
-            for a in res["attempts"]:
-                label = f"attempt {a['n']} · {a['stage']} · " + ("OK" if a["ok"] else a["error"] or "")
-                with ui.expansion(label).classes("w-full"):
-                    ui.code(a["raw"] or "(no output)").classes("w-full")
+            # ui.badge(
+			# 	f"{res['status'].upper()} in {len(res['attempts'])} attempt(s)",
+            #     color="green" if ok else "red"
+            # )
+            print(res)
+            # for i, a in enumerate(res["attempts"]):
+            #     status = "success" if a.success else a.log or ""
+            #     label = (f"attempt {i + 1} · {status}")
+            #     with ui.expansion(label).classes("w-full"):
+            #         ui.code(a.proposed_patch or "(no output)").classes("w-full")

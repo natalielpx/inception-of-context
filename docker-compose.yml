@@ -11,7 +11,7 @@ services:
 
   embed-model-init:
     build: p1/
-    command: ["python", "src/embedder.py"]
+    command: ["python", "p1/src/embedder.py"]
     environment:
       EMBED_MODEL: "jinaai/jina-embeddings-v2-base-code"
       FASTEMBED_CACHE: "/ioc/cache/fastembed"
@@ -55,18 +55,20 @@ services:
     environment:
       - OLLAMA_ORIGINS=*
     # Automatically pulls the model on container startup
-    entrypoint: [ "/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull qwen2.5:3b && wait" ]
+    entrypoint: [ "/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull qwen2.5:1.5b && wait" ]
     healthcheck:
       # Verifies the Ollama API responds AND that the specific model is loaded/available
-      test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags | grep -q 'qwen2.5:3b'"]
+      test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags | grep -q 'qwen2.5:1.5b'"]
       interval: 15s
       timeout: 10s
       retries: 5
       start_period: 60s # Gives time for the initial download of the 3B model
 
   api:
-    build: p2/
-    container_name: ioc-p2
+    build:
+      context: .
+      dockerfile: p3/Dockerfile
+    container_name: ioc-api
     ports:
       - "80:80"
     healthcheck:
@@ -80,9 +82,11 @@ services:
       - QDRANT_COLLECTION=chunks
       - EMBEDDING_MODEL=jinaai/jina-embeddings-v2-base-code
       - OLLAMA_HOST=http://conv-model:11434
-      - OLLAMA_MODEL=qwen2.5:3b
+      - OLLAMA_MODEL=qwen2.5:1.5b
       - FASTEMBED_CACHE=/ioc/cache/fastembed
+      - TARGET_PATH=/workspace
     volumes:
+      - ./target:/workspace
       - fastembed_cache:${FASTEMBED_CACHE:-/ioc/cache/fastembed}
     depends_on:
       qdrant:

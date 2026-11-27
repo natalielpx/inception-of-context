@@ -5,9 +5,9 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchAny
 
-import vectordb
-from chunker import Chunker
-from files import is_included_dir, is_included_file, collect_files
+import p1.src.vectordb as vectordb
+from p1.src.chunker import Chunker
+from p1.src.files import is_included_dir, is_included_file, collect_files
 
 
 class SyncError(Exception):
