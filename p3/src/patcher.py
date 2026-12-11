@@ -65,13 +65,18 @@ async def patch_loop(query: str, k: int = 5):
         # Obtain LLM response
         attempts.append(PatchAttempt())
         try:
+            if n == 0:
+                prompt = generate_prompt(context, None)
+            else:
+                prompt = generate_prompt(context, attempts[n - 1].log)
+            print(prompt)
             res = await ollama.chat(
                 model=OLLAMA_MODEL,
                 format="json",
                 options={"temperature": 0.2},
                 messages=[
                     {"role": "system", "content": PATCH_SYSTEM},
-                    {"role": "user", "content": generate_prompt(context, attempts[n].log)},
+                    {"role": "user", "content": prompt},
                 ],
             )
             attempts[n].proposed_patch = res["message"]["content"]
