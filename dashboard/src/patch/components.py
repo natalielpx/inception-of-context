@@ -41,13 +41,22 @@ class PatchView:
     def show(self, res: dict) -> None:
         self.clear()
         with self._box:
-            # ui.badge(
-			# 	f"{res['status'].upper()} in {len(res['attempts'])} attempt(s)",
-            #     color="green" if ok else "red"
-            # )
-            print(res)
-            # for i, a in enumerate(res["attempts"]):
-            #     status = "success" if a.success else a.log or ""
-            #     label = (f"attempt {i + 1} · {status}")
-            #     with ui.expansion(label).classes("w-full"):
-            #         ui.code(a.proposed_patch or "(no output)").classes("w-full")
+            attempts = res.get("attempts", [])
+            ok = any(a.get("success") for a in attempts)
+            ui.badge(
+                f"{'OK' if ok else 'FAILED'} in {len(attempts)} attempt(s)",
+                color="positive" if ok else "negative",
+            )
+            for i, a in enumerate(attempts, 1):
+                label = f"attempt {i} · {'success' if a.get('success') else a.get('log') or 'failed'}"
+                with ui.expansion(label).classes("w-full"):
+                    ui.code(a.get("proposed_patch") or "(no output)").classes("w-full")
+
+            commit = res.get("commit") or {}
+            if commit.get("committed"):
+                ui.badge("git: committed", color="positive")
+                ui.code(commit.get("message") or "")
+            elif commit.get("error"):
+                ui.label(f"commit failed: {commit['error']}").classes("text-negative")
+            elif commit.get("skipped"):
+                ui.label(f"commit skipped: {commit['skipped']}").classes("text-grey-6")

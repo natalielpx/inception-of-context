@@ -5,7 +5,7 @@ from nicegui import ui, background_tasks
 from itertools import takewhile
 
 import data
-from data import SSE_ENDPOINT
+from data import REINDEX_ENDPOINT, SSE_ENDPOINT
 from tabs import failed, fetch, files, overview
 from styles import HEADER, TABS, TITLE
 from src.ask.panel import AskRetrievePanel
@@ -14,6 +14,10 @@ from src.patch.panel import PatchLoopPanel
 SITE_TITLE = "Inception-of-Context"
 EXTERNAL_TABS = {"Qdrant Explorer": "http://localhost:6333/dashboard"}
 PANEL_TABS = ["Overview", "Files", "Ask & Retrieve", "Patch Loop", *EXTERNAL_TABS]
+
+IOC_PART = int(os.getenv("IOC_PART", "1"))
+CAN_ASK = IOC_PART >= 2
+CAN_PATCH = IOC_PART >= 3
 
 
 def _key(event: dict) -> tuple:
@@ -45,14 +49,29 @@ def index():
 			except Exception as e:
 				print(f"Error in SSE connection: {e}", flush=True)
 
-	task = background_tasks.create(consume())
-	ui.context.client.on_disconnect(task.cancel)
+	if CAN_ASK:
+		task = background_tasks.create(consume())
+		ui.context.client.on_disconnect(task.cancel)
 
 	# ==== HEADER ====
+
+	async def on_reindex():
+		reindex.set_enabled(False)
+		try:
+			async with httpx.AsyncClient(timeout=15.0) as client:
+				r = await client.post(REINDEX_ENDPOINT)
+				r.raise_for_status()
+				ui.notify(f"Reindex: {r.json().get('status', 'queued')}", type="info")
+		except httpx.HTTPError as e:
+			ui.notify(f"Reindex error: {e}", type="negative")
+		finally:
+			reindex.set_enabled(CAN_ASK)
 
 	with ui.header().classes(HEADER):
 		ui.label(SITE_TITLE).classes(TITLE)
 		ui.space()
+		reindex = ui.button("Reindex", icon="refresh", on_click=on_reindex)
+		reindex.set_enabled(CAN_ASK)
 		live = ui.badge("○ offline", color="grey-7")
 
 	def _set_live_badge(is_live: bool) -> None:
@@ -68,6 +87,10 @@ def index():
 	# Define tabs
 	with ui.tabs().classes("w-full") as tabs:
 		tab = {t: ui.tab(t) for t in PANEL_TABS}
+	if not CAN_ASK:
+		tab["Ask & Retrieve"].props("disable")
+	if not CAN_PATCH:
+		tab["Patch Loop"].props("disable")
 
 	# Configure self hosted tabs
 	with ui.tab_panels(tabs, value=tab["Overview"]).classes(TABS):

@@ -5,7 +5,7 @@ ENV PYTHONPATH=/code/app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-    g++ \
+    g++ git \
     && rm -rf /var/lib/apt/lists/*
 
 COPY p3/requirements.txt /code/requirements.txt

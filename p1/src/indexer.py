@@ -22,13 +22,14 @@ class Indexer:
 	    client: QdrantClient,
 		embedder: TextEmbedding,
 		target_root: Path,
+		collection: str | None = None,
 	):
 		self.client = client
 		self.embedder = embedder
 		self.target_root = target_root
 		self.chunker = Chunker()
-		vectordb.ensure_collection()
-		self.collection = vectordb.COLLECTION
+		self.collection = collection or vectordb.COLLECTION
+		vectordb.ensure_collection(self.client, self.collection)
 		self.hashmap = self._load_hashmap()
 		self.lock = threading.RLock()
 

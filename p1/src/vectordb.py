@@ -21,11 +21,12 @@ def client() -> QdrantClient:
     return _client
 
 
-def ensure_collection() -> None:
-    c = client()
-    if not c.collection_exists(COLLECTION):
-        c.create_collection(
-            collection_name=COLLECTION,
+def ensure_collection(db: QdrantClient | None = None, collection: str | None = None) -> None:
+    db = db if db is not None else client()
+    collection = collection or COLLECTION
+    if not db.collection_exists(collection):
+        db.create_collection(
+            collection_name=collection,
             vectors_config=models.VectorParams(
                     size=embedder.get_dimension(),
                     distance=models.Distance.COSINE
