@@ -5,6 +5,7 @@ from ollama import AsyncClient
 import p2.src.embedder as embedder
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
+TARGET_PATH = os.getenv("TARGET_PATH", "/workspace")
 
 qdrant_client = QdrantClient(url=QDRANT_URL, timeout=5)
 COLLECTION = os.getenv("QDRANT_COLLECTION", "chunks")

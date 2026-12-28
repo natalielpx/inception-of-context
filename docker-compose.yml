@@ -19,26 +19,26 @@ services:
       - fastembed_cache:${FASTEMBED_CACHE:-/ioc/cache/fastembed}
 
   indexer:
-      build: p1/
-      container_name: ioc-p1
-      environment:
-        TARGET_PATH: /workspace
-        QDRANT_HOST: qdrant
-        QDRANT_PORT: 6333
-        LOG_FILE: /ioc/events/events.jsonl
-        LOG_LEVEL: INFO
-        QDRANT_COLLECTION: chunks
-        EMBEDDING_MODEL: "jinaai/jina-embeddings-v2-base-code"
-        FASTEMBED_CACHE: "/ioc/cache/fastembed"
-      volumes:
-        - ./target:/workspace
-        - fastembed_cache:${FASTEMBED_CACHE:-/ioc/cache/fastembed}
-        - index_events:/ioc/events/
-      depends_on:
-        qdrant: 
-          condition: service_started
-        embed-model-init:
-          condition: service_completed_successfully
+    build: p1/
+    container_name: ioc-p1
+    environment:
+      TARGET_PATH: /workspace
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      LOG_FILE: /ioc/events/events.jsonl
+      LOG_LEVEL: INFO
+      QDRANT_COLLECTION: chunks
+      EMBEDDING_MODEL: "jinaai/jina-embeddings-v2-base-code"
+      FASTEMBED_CACHE: "/ioc/cache/fastembed"
+    volumes:
+      - ./target:/workspace
+      - fastembed_cache:${FASTEMBED_CACHE:-/ioc/cache/fastembed}
+      - index_events:/ioc/events/
+    depends_on:
+      qdrant:
+        condition: service_started
+      embed-model-init:
+        condition: service_completed_successfully
 
   conv-model:
     image: ollama-with-curl:latest
@@ -62,21 +62,22 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 60s # Gives time for the initial download of the 3B model
+      start_period: 60s # Gives time for the initial download of the model
 
   api:
     build:
       context: .
       dockerfile: p3/Dockerfile
+    command: ["uvicorn", "${API_APP:-p3.src.main:app}", "--host", "0.0.0.0", "--port", "80"]
     container_name: ioc-api
     ports:
-      - "80:80"
+      - "${API_PORT:-80}:80"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost/health')"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 5s
+      start_period: 30s
     environment:
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_COLLECTION=chunks
@@ -85,9 +86,12 @@ services:
       - OLLAMA_MODEL=qwen2.5:1.5b
       - FASTEMBED_CACHE=/ioc/cache/fastembed
       - TARGET_PATH=/workspace
+      - LOG_FILE=/ioc/events/events.jsonl
+      - LOG_LEVEL=INFO
     volumes:
       - ./target:/workspace
       - fastembed_cache:${FASTEMBED_CACHE:-/ioc/cache/fastembed}
+      - index_events:/ioc/events/
     depends_on:
       qdrant:
         condition: service_started
@@ -101,6 +105,7 @@ services:
     container_name: ioc-dashboard
     environment:
       IOC_SOURCE: direct
+      IOC_PART: ${IOC_PART:-1}
       QDRANT_URL: http://qdrant:6333
       QDRANT_COLLECTION: chunks
       TARGET_PATH: /workspace
@@ -110,13 +115,12 @@ services:
       CONTEXT_ENDPOINT: ${CONTEXT_ENDPOINT:-http://api/context}
       ASK_ENDPOINT: ${ASK_ENDPOINT:-http://api/ask}
       PATCH_ENDPOINT: ${PATCH_ENDPOINT:-http://api/patch}
+      REINDEX_ENDPOINT: ${REINDEX_ENDPOINT:-http://api/reindex}
     volumes:
       - ${TARGET_DIR:-./target}:/workspace:ro
       - index_events:/ioc/events/
     depends_on:
       - qdrant
-      - indexer
-      - api
     ports:
       - "8080:8080"
 

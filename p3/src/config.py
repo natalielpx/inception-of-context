@@ -27,6 +27,7 @@ class IocConfig(BaseModel):
         )
     timeout_s: int = Field(default=60, ge=1)
     exclude: frozenset[str] = DEFAULT_EXCLUDES
+    git: bool = False
 
     @field_validator("validate_cmds", mode="before")
     @classmethod

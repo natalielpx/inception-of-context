@@ -172,6 +172,7 @@ import httpx
 CONTEXT_ENDPOINT = os.getenv("CONTEXT_ENDPOINT", "http://api:8000/context")
 ASK_ENDPOINT = os.getenv("ASK_ENDPOINT", "http://api:8000/ask")
 SSE_ENDPOINT = os.environ.get("SSE_ENDPOINT", "http://api:8000/events")
+REINDEX_ENDPOINT = os.getenv("REINDEX_ENDPOINT", "http://api:8000/reindex")
 
 async def retrieve(query: str, k: int = 5) -> dict:
     _client = httpx.AsyncClient(base_url=API_URL, timeout=httpx.Timeout(180.0, connect=5.0))

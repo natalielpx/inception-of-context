@@ -24,19 +24,25 @@ log = logging.getLogger("watcher")
 _log_lock = threading.Lock()
 
 
-def log_event(kind: str, path: str, level: str = "info", **fields) -> None:
-	lvl = _LEVELS[level]
-	# Append to dashboard’s JSONL feed
+def make_event(kind: str, path: str, level: str = "info", **fields) -> dict:
+	return {
+		**fields,
+		"ts": time.time(),
+		"level": _LEVELS[level],
+		"kind": kind,
+		"path": path
+	}
+
+
+def write_event(event: dict) -> None:
 	try:
 		with _log_lock, LOG_FILE.open("a", encoding="utf-8") as f:
-			f.write(json.dumps({
-				**fields,
-				"ts": time.time(),
-				"level": lvl,
-				"kind": kind,
-				"path": path
-			}, ensure_ascii=False) + "\n")
+			f.write(json.dumps(event, ensure_ascii=False) + "\n")
 	except OSError:
 		log.warning("Failed to write to %s", LOG_FILE, exc_info=True)
-	# Write into stdout
-	log.log(lvl, "%s %s %s", kind, path, fields)
+
+
+def log_event(kind: str, path: str, level: str = "info", **fields) -> None:
+	event = make_event(kind, path, level, **fields)
+	write_event(event)
+	log.log(event["level"], "%s %s %s", kind, path, fields)

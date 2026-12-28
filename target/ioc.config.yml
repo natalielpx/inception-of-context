@@ -1,3 +1,7 @@
 validation:
   command: 'g++ -fsyntax-only -Wall -Werror -Iinclude src/*.cpp'
   timeout_s: 30
+
+# Bonus: commit a validated patch with `git commit -am` in the target
+# (true = enabled, false = disabled). Requires target/ to be a git repo.
+git: false

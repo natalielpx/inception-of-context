@@ -41,7 +41,7 @@ def get_chunks(key: str = None) -> list:
         pts, offset = qdrant_client.scroll(
             collection_name=COLLECTION,
             limit=256,
-            offset=None,
+            offset=offset,
             with_payload=["path", "text"]
         )
         for p in pts:

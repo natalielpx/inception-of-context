@@ -8,6 +8,7 @@ from p1.src.watcher import Watcher
 
 
 TARGET_PATH = os.environ.get("TARGET_PATH", "/workspace")
+FULL_SYNC = 30
 
 log = logging.getLogger("ioc")
 
@@ -31,7 +32,8 @@ def main() -> int:
 
 	watcher = Watcher(
 		indexer=indexer,
-		target_root=target
+		target_root=target,
+		full_sync=FULL_SYNC
 	)
 	watcher.start()
 

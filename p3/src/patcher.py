@@ -17,6 +17,7 @@ from p3.src.sanity import sanity_check
 from p3.src.operations import action
 from p3.src.config import load_config, ConfigError
 from p3.src.validation import run_validation
+from p3.src.commit import generate_message, commit_patch
 
 router = APIRouter()
 
@@ -40,6 +41,7 @@ class PatchAttempt(BaseModel):
     success: bool = False
     log: str = ""
     proposed_patch: str | None = None
+    summary: str | None = None
 
 
 @router.post("/patch")
@@ -92,6 +94,7 @@ async def patch_loop(query: str, k: int = 5):
         except Exception as e:
             attempts[n].success = False; attempts[n].log = str(e); print(attempts[n].log); continue
         print(patch)
+        attempts[n].summary = patch.summary
 
         # Sanity checks
         attempts[n].log = sanity_check(patch)
@@ -126,8 +129,17 @@ async def patch_loop(query: str, k: int = 5):
     for file in Path(TARGET_PATH).rglob('*.snap'):
         file.unlink()
 
+    # Bonus: commit a validated patch (git: true in ioc.config.yml)
+    applied = next((a for a in attempts if a.success), None)
+    commit = None
+    if applied is not None and cfg.git:
+        message = await generate_message(ollama, OLLAMA_MODEL, applied.summary or "", query)
+        commit = await run_in_threadpool(commit_patch, message)
+        print(f"[commit] {commit}")
+
     return {
         "intent": query,
         "attempts": attempts,
         "hits": [{"path": h["path"], "start_line": h["start_line"]} for h in context.get("hits", [])],
+        "commit": commit,
     }
